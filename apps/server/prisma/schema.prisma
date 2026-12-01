@@ -1,0 +1,9 @@
+// Phase 0: datasource and generator only. Models arrive per phase (see section 33).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.kiln-data/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+playwright-report/
+test-results/
+*.log
+
+# Prisma 7 generated client (created by `pnpm db:generate`)
+apps/server/src/generated/

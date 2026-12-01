@@ -1,0 +1,40 @@
+# Local development infrastructure. Ports are bound to 127.0.0.1 only.
+name: kiln
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: kiln-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${KILN_POSTGRES_USER:-kiln}
+      POSTGRES_PASSWORD: ${KILN_POSTGRES_PASSWORD:-kiln_dev_password}
+      POSTGRES_DB: ${KILN_POSTGRES_DB:-kiln}
+    ports:
+      - '127.0.0.1:${KILN_POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - kiln-postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: kiln-redis
+    restart: unless-stopped
+    command: ['redis-server', '/usr/local/etc/redis/redis.conf']
+    ports:
+      - '127.0.0.1:${KILN_REDIS_PORT:-6379}:6379'
+    volumes:
+      - ./infrastructure/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  kiln-postgres-data:
